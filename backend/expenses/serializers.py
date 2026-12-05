@@ -1,9 +1,8 @@
-from django.contrib.auth import get_user_model, password_validation
+from django.contrib.auth import password_validation
+from django.contrib.auth.models import User
 from rest_framework import serializers
 
 from .models import Group
-
-User = get_user_model()
 
 
 class RegistrationSerializer(serializers.ModelSerializer):
