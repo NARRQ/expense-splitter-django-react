@@ -121,3 +121,18 @@ def test_balances_net_equal_and_custom_expenses(trip):
     assert data['settlements'] == [
         {'from_user_id': member.pk, 'to_user_id': owner.pk, 'amount': '1.75'},
     ]
+
+
+def test_equal_split_remainder_reaches_balances(trip, account):
+    group_id, owner, client, member, _ = trip
+    third, _ = account('third')
+    base = f'{GROUPS}{group_id}/'
+    assert client.get(base + 'balances/').json()['settlements'] == []
+    assert client.post(base + 'members/', {'username': third.username}, format='json').status_code == 200
+    response = client.post(base + 'expenses/', {**expense(owner), 'amount': '10.00'}, format='json')
+    assert response.status_code == 201
+    result = client.get(base + 'balances/').json()
+    assert {row['user_id']: row['balance'] for row in result['balances']} == {
+        owner.pk: '6.66', member.pk: '-3.33', third.pk: '-3.33',
+    }
+    assert len(result['settlements']) == 2

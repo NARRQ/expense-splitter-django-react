@@ -80,7 +80,7 @@ class CreatorWritesOnly(permissions.BasePermission):
         return request.method in permissions.SAFE_METHODS or obj.creator_id == request.user.pk
 
 
-class GroupExpenseMixin:
+class GroupExpenseMixin(generics.GenericAPIView):
     serializer_class = ExpenseSerializer
     permission_classes = (permissions.IsAuthenticated, CreatorWritesOnly)
 
@@ -89,14 +89,14 @@ class GroupExpenseMixin:
         return get_object_or_404(Group, pk=self.kwargs['group_pk'], members=self.request.user)
 
     def get_queryset(self):
-        qs = self.group.expenses.order_by('-date', '-pk').prefetch_related('splits')
+        qs = Expense.objects.filter(group=self.group).order_by('-date', '-pk').prefetch_related('splits')
         return qs if self.request.method in permissions.SAFE_METHODS else qs.select_for_update()
 
 
 class ExpenseListCreateView(GroupExpenseMixin, generics.ListCreateAPIView):
     @transaction.atomic
     def create(self, request, *args, **kwargs):
-        self.group  # Resolve membership before validating the payload.
+        _ = self.group  # Resolve membership before validating the payload.
         return super().create(request, *args, **kwargs)
 
     def perform_create(self, serializer):

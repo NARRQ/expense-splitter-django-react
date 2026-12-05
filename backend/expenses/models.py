@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING
+
 from django.conf import settings
 from django.db import models
 
@@ -12,6 +14,10 @@ class Group(models.Model):
 
 
 class Expense(models.Model):
+    if TYPE_CHECKING:
+        payer_id: int
+        splits: models.Manager["Split"]
+
     creator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='created_expenses')
     group = models.ForeignKey(Group, on_delete=models.CASCADE, related_name='expenses')
     payer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='paid_expenses')
@@ -27,6 +33,9 @@ class Expense(models.Model):
 
 
 class Split(models.Model):
+    if TYPE_CHECKING:
+        user_id: int
+
     expense = models.ForeignKey(Expense, on_delete=models.CASCADE, related_name='splits')
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='expense_splits')
     amount = models.DecimalField(max_digits=12, decimal_places=2)
