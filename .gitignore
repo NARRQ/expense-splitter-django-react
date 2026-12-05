@@ -221,3 +221,48 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Python / Django ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+db.sqlite3
+*.log
+
+# Django: pliki generowane
+staticfiles/
+media/
+
+# --- Node / React (Vite) ---
+node_modules/
+dist/
+build/
+.vite/
+npm-debug.log*
+yarn-error.log*
+
+# --- Sekrety i konfiguracja lokalna ---
+.env
+.env.*
+!.env.example
+*.pem
+
+# --- Docker (lokalne dane) ---
+postgres_data/
+
+# --- AWS / Terraform (jeśli kiedyś użyjesz) ---
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# --- IDE / system ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
